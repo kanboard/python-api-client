@@ -25,7 +25,8 @@ import base64
 import functools
 import json
 import ssl
-from typing import Any, Callable, Dict, Optional
+from collections.abc import Callable
+from typing import Any
 from urllib import request as http
 
 DEFAULT_AUTH_HEADER = "Authorization"
@@ -59,12 +60,12 @@ class Client:
         username: str,
         password: str,
         auth_header: str = DEFAULT_AUTH_HEADER,
-        cafile: Optional[str] = None,
+        cafile: str | None = None,
         insecure: bool = False,
         ignore_hostname_verification: bool = False,
         user_agent: str = "Kanboard Python API Client",
-        timeout: Optional[int] = 30,
-        loop: Optional[asyncio.AbstractEventLoop] = None,
+        timeout: int | None = 30,
+        loop: asyncio.AbstractEventLoop | None = None,
     ) -> None:
         """
         Initialize a new Kanboard API client instance.
@@ -75,15 +76,15 @@ class Client:
             username (str): Kanboard API username or real username.
             password (str): Kanboard API token or user password.
             auth_header (str, optional): HTTP header for authentication. Defaults to 'Authorization'.
-            cafile (Optional[str], optional): Path to a custom CA certificate file. Defaults to None.
+            cafile (str | None, optional): Path to a custom CA certificate file. Defaults to None.
             insecure (bool, optional): If True, ignore SSL certificate errors and hostname mismatches.
                 Defaults to False.
             ignore_hostname_verification (bool, optional): If True, skip SSL certificate hostname verification.
                 Defaults to False.
             user_agent (str, optional): Custom User-Agent string for HTTP requests. Defaults to
                 'Kanboard Python API Client'.
-            timeout (Optional[int], optional): Request timeout in seconds. Defaults to 30. Set to None to disable.
-            loop (Optional[asyncio.AbstractEventLoop], optional): Asyncio event loop to use. If None, uses the
+            timeout (int | None, optional): Request timeout in seconds. Defaults to 30. Set to None to disable.
+            loop (asyncio.AbstractEventLoop | None, optional): Asyncio event loop to use. If None, uses the
                 current event loop or creates a new one.
         """
         self._url = url
@@ -168,7 +169,7 @@ class Client:
         except ValueError as e:
             raise ClientError(f"Failed to parse JSON response: {e}") from e
 
-    def _do_request(self, headers: Dict[str, str], body: Dict[str, Any]) -> Any:
+    def _do_request(self, headers: dict[str, str], body: dict[str, Any]) -> Any:
         try:
             request = http.Request(self._url, headers=headers, data=json.dumps(body).encode())
 
@@ -201,7 +202,7 @@ class Client:
         """
         payload = {"id": 1, "jsonrpc": "2.0", "method": method, "params": kwargs}
 
-        credentials = base64.b64encode("{}:{}".format(self._username, self._password).encode())
+        credentials = base64.b64encode(f"{self._username}:{self._password}".encode())
         auth_header_prefix = "Basic " if self._auth_header == DEFAULT_AUTH_HEADER else ""
         headers = {
             self._auth_header: auth_header_prefix + credentials.decode(),

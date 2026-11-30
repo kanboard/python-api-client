@@ -15,7 +15,7 @@ Installation
     python3 -m pip install kanboard
 
 
-- This library is compatible with Python >= 3.9.
+- This library is compatible with Python >= 3.10.
 
 On Fedora (36 and later), you can install the package using DNF:
 

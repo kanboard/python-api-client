@@ -3,7 +3,7 @@ name = "kanboard"
 version = "1.1.8"
 description = "Python client library for Kanboard"
 readme = "README.rst"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["kanboard", "api", "client"]
@@ -33,4 +33,4 @@ build-backend = "setuptools.build_meta"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+select = ["E", "F", "W", "I", "UP"]
